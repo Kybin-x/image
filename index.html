@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>PixToolkit · 在线图片工具 · 全部本地处理</title>
+  <meta name="description" content="免费的在线图片工具集：压缩、调整尺寸、裁剪、格式转换、旋转、加水印。所有处理在浏览器本地完成，图片不上传，安全又快速。">
+  <meta name="theme-color" content="#F6F2EA">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' rx='6' fill='%23E4533A'/%3E%3Cg fill='none' stroke='%23fff' stroke-width='1.8' stroke-linecap='round'%3E%3Ccircle cx='12' cy='12' r='3.2'/%3E%3Cpath d='M12 4v2M12 18v2M4 12h2M18 12h2'/%3E%3C/g%3E%3C/svg%3E">
+  <link rel="stylesheet" href="assets/css/base.css">
+</head>
+<body>
+
+  <section class="hero wrap">
+    <span class="eyebrow">100% 浏览器本地处理 · 图片不上传</span>
+    <h1>批量处理图片的<span class="hl">全部工具</span>，免费、私密、即开即用</h1>
+    <p class="lead">压缩、调整尺寸、裁剪、转换、旋转、加水印——选好图片，浏览器直接完成处理，无需注册，文件永不离开你的设备。</p>
+    <div class="trust">
+      <span id="t1">无需上传，处理飞快</span>
+      <span id="t2">完全免费，无水印</span>
+      <span id="t3">支持批量与打包下载</span>
+    </div>
+  </section>
+
+  <div class="wrap" id="tools">
+    <div class="filters" id="filters"></div>
+    <div class="grid" id="grid"></div>
+
+    <div class="note-strip" id="why">
+      <span class="ns-ic"></span>
+      <div class="grow">
+        <h4>为什么是「本地处理」？</h4>
+        <p>传统在线工具会把你的图片上传到服务器再处理。PixToolkit 直接在浏览器里用 Canvas 完成全部运算——更快、更安全，敏感图片也不必担心外泄。</p>
+      </div>
+    </div>
+  </div>
+
+  <script type="module">
+    import { ICONS } from './assets/js/core.js';
+    // sprinkle check icons into the trust row
+    for (const id of ['t1','t2','t3']) {
+      const n = document.getElementById(id);
+      n.insertAdjacentHTML('afterbegin', ICONS.check);
+    }
+  </script>
+  <script type="module" src="assets/js/home.js"></script>
+</body>
+</html>
