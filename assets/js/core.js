@@ -172,6 +172,49 @@ export function mountShell(activeId) {
   return { head, foot };
 }
 
+/* ---------- lightbox / image preview ---------- */
+export function openLightbox({ url, title, subtitle, blob, downloadName, compareUrl, compareLabel }) {
+  const ov = el('div', { class: 'lightbox' });
+  ov.innerHTML = `
+    <div class="lb-inner">
+      <div class="lb-bar">
+        <div><div class="lb-title"></div><div class="lb-sub"></div></div>
+        <div class="lb-actions"></div>
+      </div>
+      <div class="lb-stage"><img src="${url}" alt=""></div>
+    </div>`;
+  ov.querySelector('.lb-title').textContent = title || '预览';
+  ov.querySelector('.lb-sub').textContent = subtitle || '';
+  const acts = ov.querySelector('.lb-actions');
+  const img = ov.querySelector('.lb-stage img');
+
+  if (compareUrl) {
+    let showing = 'after';
+    const cmp = el('button', { class: 'btn btn-ghost btn-sm' }, compareLabel || '查看原图');
+    cmp.addEventListener('click', () => {
+      showing = showing === 'after' ? 'before' : 'after';
+      img.src = showing === 'after' ? url : compareUrl;
+      cmp.textContent = showing === 'after' ? (compareLabel || '查看原图') : '查看压缩后';
+    });
+    acts.appendChild(cmp);
+  }
+  if (blob && downloadName) {
+    const b = el('button', { class: 'btn btn-primary btn-sm', html: ICONS.download + '下载' });
+    b.addEventListener('click', () => downloadBlob(blob, downloadName));
+    acts.appendChild(b);
+  }
+  const close = el('button', { class: 'btn btn-ghost btn-sm', html: ICONS.x + '关闭' });
+  close.addEventListener('click', () => destroy());
+  acts.appendChild(close);
+
+  function destroy() { ov.remove(); window.removeEventListener('keydown', onKey); }
+  function onKey(e) { if (e.key === 'Escape') destroy(); }
+  ov.addEventListener('click', (e) => { if (e.target === ov) destroy(); });
+  window.addEventListener('keydown', onKey);
+  document.body.appendChild(ov);
+  return destroy;
+}
+
 /* ============================================================
    initTool(config): standard workspace + dropzone + intake
    config = {
@@ -259,6 +302,7 @@ export function initTool(config) {
     if (!loaded) {
       loaded = true;
       stage.innerHTML = '';
+      panel.innerHTML = '';
       config.onLoad && config.onLoad(ctx);
     } else if (typeof ctx.onChange === 'function') {
       ctx.onChange();
@@ -267,6 +311,12 @@ export function initTool(config) {
   }
 
   input.addEventListener('change', () => { intake(input.files); input.value = ''; });
+
+  function reset() {
+    files.length = 0; loaded = false; ctx.onChange = null;
+    panel.innerHTML = ''; drawDropzone();
+  }
+  ctx.reset = () => reset();
 
   /* global paste support */
   window.addEventListener('paste', (e) => {
@@ -288,7 +338,7 @@ export function initTool(config) {
       bar.appendChild(add);
     }
     const clr = el('button', { class: 'mini', html: ICONS.x + '清空' });
-    clr.addEventListener('click', () => { files.length = 0; loaded = false; drawDropzone(); });
+    clr.addEventListener('click', () => reset());
     bar.appendChild(clr);
     container.appendChild(bar);
 
@@ -310,7 +360,7 @@ export function initTool(config) {
         <div class="meta"><div class="nm">${r ? r.name : f.name}</div>${sz}</div>`;
       if (showRemove) card.querySelector('.rm').addEventListener('click', () => {
         const i = files.indexOf(f); if (i >= 0) files.splice(i, 1);
-        if (!files.length) { loaded = false; drawDropzone(); }
+        if (!files.length) { reset(); }
         else (onRemove || renderThumbs)(opts);
       });
       grid.appendChild(card);
